@@ -1,0 +1,6 @@
+@SoundStudioApi_HostAddress = http://localhost:5184
+
+GET {{SoundStudioApi_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###
