@@ -47,4 +47,26 @@ using (var scope = app.Services.CreateScope())
     SeedData.Initialize(context); 
 }
 
+// Автоматические миграции и сидирование
+using (var scope = app.Services.CreateScope())
+{
+    var context = scope.ServiceProvider.GetRequiredService<SoundStudioContext>();
+
+    var retries = 10; // сколько раз проверять БД
+    while (retries > 0)
+    {
+        try
+        {
+            context.Database.Migrate();   // применяем миграции
+            SeedData.Initialize(context); // заполняем тестовыми данными
+            break;
+        }
+        catch
+        {
+            retries--;
+            Thread.Sleep(2000);           // ждём 2 секунды
+        }
+    }
+}
+
 app.Run();
