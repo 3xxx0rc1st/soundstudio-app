@@ -1,6 +1,6 @@
 using Microsoft.AspNetCore.Mvc;
-using SoundStudioApi.Services;
 using SoundStudioApi.DTOs;
+using SoundStudioApi.Services;
 
 namespace SoundStudioApi.Controllers;
 
@@ -8,53 +8,39 @@ namespace SoundStudioApi.Controllers;
 [Route("api/[controller]")]
 public class BookingsController : ControllerBase
 {
-    private readonly BookingService _bookingService;
+    private readonly BookingService _service;
 
-    public BookingsController(BookingService bookingService)
+    public BookingsController(BookingService service)
     {
-        _bookingService = bookingService;
+        _service = service;
     }
 
-    // GET /api/bookings
     [HttpGet]
-    public IActionResult GetAll()
-    {
-        var bookings = _bookingService.GetAll();
-        return Ok(bookings);
-    }
+    public async Task<ActionResult<List<BookingListDto>>> GetAll()
+        => Ok(await _service.GetAllAsync());
 
-    // GET /api/bookings/{id}
     [HttpGet("{id}")]
-    public IActionResult GetById(int id)
-    {
-        var booking = _bookingService.GetById(id);
-        if (booking == null) return NotFound();
-        return Ok(booking);
-    }
+    public async Task<ActionResult<BookingDetailsDto>> GetById(int id)
+        => Ok(await _service.GetByIdAsync(id));
 
-    // POST /api/bookings
     [HttpPost]
-    public IActionResult Create([FromBody] BookingDto dto)
+    public async Task<IActionResult> Create(CreateBookingDto dto)
     {
-        var booking = _bookingService.Create(dto);
-        return CreatedAtAction(nameof(GetById), new { id = booking.Id }, booking);
+        var created = await _service.CreateAsync(dto);
+        return CreatedAtAction(nameof(GetById), new { id = created.Id }, created);
     }
 
-    // PUT /api/bookings/{id}
     [HttpPut("{id}")]
-    public IActionResult Update(int id, [FromBody] BookingDto dto)
+    public async Task<IActionResult> Update(int id, UpdateBookingDto dto)
     {
-        var updated = _bookingService.Update(id, dto);
-        if (!updated) return NotFound();
+        await _service.UpdateAsync(id, dto);
         return NoContent();
     }
 
-    // DELETE /api/bookings/{id}
     [HttpDelete("{id}")]
-    public IActionResult Delete(int id)
+    public async Task<IActionResult> Delete(int id)
     {
-        var deleted = _bookingService.Delete(id);
-        if (!deleted) return NotFound();
+        await _service.DeleteAsync(id);
         return NoContent();
     }
 }

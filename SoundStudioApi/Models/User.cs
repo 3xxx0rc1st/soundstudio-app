@@ -9,10 +9,5 @@ namespace SoundStudioApi.Models
         public string Email { get; set; } = null!;
         public string PasswordHash { get; set; } = null!;
         public Role Role { get; set; }
-
-        // Навигационные свойства (опционально)
-        public ICollection<Booking>? CustomerBookings { get; set; }
-        public ICollection<Booking>? ManagerBookings { get; set; }
-        public ICollection<Booking>? ProducerBookings { get; set; }
     }
 }

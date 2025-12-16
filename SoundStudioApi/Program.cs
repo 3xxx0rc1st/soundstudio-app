@@ -1,6 +1,5 @@
 using Microsoft.EntityFrameworkCore;
 using SoundStudioApi.Data;
-using SoundStudioApi.Repositories;
 using SoundStudioApi.Services;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -25,7 +24,6 @@ builder.Services.AddControllers();
 builder.Services.AddDbContext<SoundStudioContext>(options =>
     options.UseNpgsql(Environment.GetEnvironmentVariable("CONNECTION_STRING")));
 
-builder.Services.AddScoped<IBookingRepository, BookingRepository>();
 builder.Services.AddScoped<BookingService>();
 
 var app = builder.Build();
@@ -41,5 +39,12 @@ if (app.Environment.IsDevelopment())
 }
 
 app.MapControllers();
+
+using (var scope = app.Services.CreateScope())
+{
+    var context = scope.ServiceProvider.GetRequiredService<SoundStudioContext>();
+    context.Database.Migrate();
+    SeedData.Initialize(context); 
+}
 
 app.Run();

@@ -16,54 +16,93 @@ namespace SoundStudioApi.Data
         {
             base.OnModelCreating(modelBuilder);
 
-            // Booking -> Customer
             modelBuilder.Entity<Booking>()
                 .HasOne(b => b.Customer)
-                .WithMany(u => u.CustomerBookings)
+                .WithMany()
                 .HasForeignKey(b => b.CustomerId)
                 .OnDelete(DeleteBehavior.Cascade);
 
-            // Booking -> Manager
             modelBuilder.Entity<Booking>()
                 .HasOne(b => b.Manager)
-                .WithMany(u => u.ManagerBookings)
+                .WithMany()
                 .HasForeignKey(b => b.ManagerId)
                 .OnDelete(DeleteBehavior.SetNull);
 
-            // Booking -> Producer
             modelBuilder.Entity<Booking>()
                 .HasOne(b => b.Producer)
-                .WithMany(u => u.ProducerBookings)
+                .WithMany()
                 .HasForeignKey(b => b.ProducerId)
                 .OnDelete(DeleteBehavior.SetNull);
 
-            // Booking -> Service
             modelBuilder.Entity<Booking>()
                 .HasOne(b => b.Service)
-                .WithMany(s => s.Bookings)
+                .WithMany()
                 .HasForeignKey(b => b.ServiceId)
-                .OnDelete(DeleteBehavior.Cascade);
+                .OnDelete(DeleteBehavior.Restrict);
 
-            // Booking -> Studio
             modelBuilder.Entity<Booking>()
                 .HasOne(b => b.Studio)
-                .WithMany(s => s.Bookings)
+                .WithMany()
                 .HasForeignKey(b => b.StudioId)
-                .OnDelete(DeleteBehavior.Cascade);
+                .OnDelete(DeleteBehavior.Restrict);
+
 
             // Индексы
+            // По пользователям
             modelBuilder.Entity<Booking>()
-                .HasIndex(b => b.CustomerId);
-            modelBuilder.Entity<Booking>()
-                .HasIndex(b => b.ProducerId);
-            modelBuilder.Entity<Booking>()
-                .HasIndex(b => b.StudioId);
+                .HasIndex(b => b.CustomerId)
+                .HasDatabaseName("idx_booking_customer");
 
+            modelBuilder.Entity<Booking>()
+                .HasIndex(b => b.ProducerId)
+                .HasDatabaseName("idx_booking_manager");
+
+            modelBuilder.Entity<Booking>()
+                .HasIndex(b => b.ProducerId)
+                .HasDatabaseName("idx_booking_producer");
+
+            // По студии и времени
+            modelBuilder.Entity<Booking>()
+                .HasIndex(b => new { b.StudioId, b.ScheduledAt })
+                .HasDatabaseName("idx_booking_studio_scheduled");
+
+            // Для проверки пересечений
+            modelBuilder.Entity<Booking>()
+                .HasIndex(b => new { b.StudioId, b.ScheduledAt, b.Duration })
+                .HasDatabaseName("idx_booking_studio_time");
+
+            // UTC-конвертер
             foreach (var property in modelBuilder.Model.GetEntityTypes()
                 .SelectMany(t => t.GetProperties())
                 .Where(p => p.ClrType == typeof(DateTime)))
             {
                 property.SetValueConverter(new DateTimeUtcConverter());
+            }
+            
+            // Соглашение по неймингу
+            foreach (var entity in modelBuilder.Model.GetEntityTypes())
+            {
+                entity.SetTableName(entity.GetTableName()!.ToLower());
+
+                foreach (var property in entity.GetProperties())
+                {
+                    property.SetColumnName(property.GetColumnName().ToLower());
+                }
+
+                foreach (var key in entity.GetKeys())
+                {
+                    key.SetName(key.GetName()!.ToLower());
+                }
+
+                foreach (var fk in entity.GetForeignKeys())
+                {
+                    fk.SetConstraintName(fk.GetConstraintName()!.ToLower());
+                }
+
+                foreach (var index in entity.GetIndexes())
+                {
+                    index.SetDatabaseName(index.GetDatabaseName()!.ToLower());
+                }
             }
         }
     }
