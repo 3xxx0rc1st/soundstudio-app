@@ -48,8 +48,6 @@ services:
     environment:
       ASPNETCORE_URLS: "http://+:80"
       CONNECTION_STRING: "Host=db;Port=${POSTGRES_PORT};Database=${POSTGRES_DB};Username=${POSTGRES_USER};Password=${POSTGRES_PASSWORD}"
-    ports: 
-      - "80:80"
     depends_on:
       - db
     restart: unless-stopped

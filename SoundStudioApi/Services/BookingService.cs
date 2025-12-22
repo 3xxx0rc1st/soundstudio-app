@@ -5,16 +5,10 @@ using SoundStudioApi.Models;
 
 namespace SoundStudioApi.Services;
 
-public class BookingService
+public class BookingService(SoundStudioContext context) : IBookingService
 {
-    private readonly SoundStudioContext _context;
+    private readonly SoundStudioContext _context = context;
 
-    public BookingService(SoundStudioContext context)
-    {
-        _context = context;
-    }
-
-    // Получить все бронирования
     public async Task<List<BookingListDto>> GetAllAsync()
     {
         return await _context.Bookings
@@ -31,7 +25,6 @@ public class BookingService
             .ToListAsync();
     }
 
-    // Получить одно бронирование с деталями
     public async Task<BookingDetailsDto> GetByIdAsync(int id)
     {
         var booking = await _context.Bookings
@@ -40,11 +33,9 @@ public class BookingService
             .Include(b => b.Producer)
             .Include(b => b.Studio)
             .Include(b => b.Service)
-            .FirstOrDefaultAsync(b => b.Id == id);
-
-        if (booking == null)
-            throw new KeyNotFoundException("Booking not found");
-
+            .FirstOrDefaultAsync(b => b.Id == id)
+                ?? throw new KeyNotFoundException("Booking not found");
+                
         return new BookingDetailsDto
         {
             Id = booking.Id,
@@ -69,7 +60,6 @@ public class BookingService
         };
     }
 
-    // Создать бронирование
     public async Task<BookingDetailsDto> CreateAsync(CreateBookingDto dto)
     {
         var service = await _context.Services.FindAsync(dto.ServiceId)
@@ -96,7 +86,6 @@ public class BookingService
         return await GetByIdAsync(booking.Id);
     }
 
-    // Обновить бронирование
     public async Task<BookingDetailsDto> UpdateAsync(int id, UpdateBookingDto dto)
     {
         var booking = await _context.Bookings.FindAsync(id)
@@ -119,7 +108,6 @@ public class BookingService
         return await GetByIdAsync(booking.Id);
     }
 
-    // Удалить бронирование
     public async Task DeleteAsync(int id)
     {
         var booking = await _context.Bookings.FindAsync(id)

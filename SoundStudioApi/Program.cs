@@ -19,12 +19,15 @@ builder.Services.AddSwaggerGen(c =>
     });
 });
 
-builder.Services.AddControllers();
-
 builder.Services.AddDbContext<SoundStudioContext>(options =>
     options.UseNpgsql(Environment.GetEnvironmentVariable("CONNECTION_STRING")));
 
-builder.Services.AddScoped<BookingService>();
+builder.Services.AddScoped<IBookingService, BookingService>();
+builder.Services.AddScoped<IServiceService, ServiceService>();
+builder.Services.AddScoped<IStudioService, StudioService>();
+builder.Services.AddScoped<IUserService, UserService>();
+
+builder.Services.AddControllers();
 
 var app = builder.Build();
 
@@ -40,33 +43,13 @@ if (app.Environment.IsDevelopment())
 
 app.MapControllers();
 
+// Automatic migrations and seeding
 using (var scope = app.Services.CreateScope())
 {
     var context = scope.ServiceProvider.GetRequiredService<SoundStudioContext>();
+
     context.Database.Migrate();
-    SeedData.Initialize(context); 
-}
-
-// Автоматические миграции и сидирование
-using (var scope = app.Services.CreateScope())
-{
-    var context = scope.ServiceProvider.GetRequiredService<SoundStudioContext>();
-
-    var retries = 10; // сколько раз проверять БД
-    while (retries > 0)
-    {
-        try
-        {
-            context.Database.Migrate();   // применяем миграции
-            SeedData.Initialize(context); // заполняем тестовыми данными
-            break;
-        }
-        catch
-        {
-            retries--;
-            Thread.Sleep(2000);           // ждём 2 секунды
-        }
-    }
+    SeedData.Initialize(context);
 }
 
 app.Run();

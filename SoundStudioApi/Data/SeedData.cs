@@ -62,7 +62,6 @@ namespace SoundStudioApi.Data {
                 var managers = context.Users.Where(u => u.Role == Role.Manager).ToList();
                 var producers = context.Users.Where(u => u.Role == Role.Producer).ToList();
 
-                // Создаём несколько бронирований, рандомно распределяя пользователей и студии
                 for (int i = 0; i < 5; i++)
                 {
                     var service = services[random.Next(services.Count)];

@@ -4,16 +4,13 @@ using SoundStudioApi.Services;
 
 namespace SoundStudioApi.Controllers;
 
+
+
 [ApiController]
 [Route("api/[controller]")]
-public class BookingsController : ControllerBase
-{
-    private readonly BookingService _service;
-
-    public BookingsController(BookingService service)
-    {
-        _service = service;
-    }
+public class BookingsController(IBookingService service) : ControllerBase
+{   
+    private readonly IBookingService _service = service;
 
     [HttpGet]
     public async Task<ActionResult<List<BookingListDto>>> GetAll()
@@ -33,14 +30,28 @@ public class BookingsController : ControllerBase
     [HttpPut("{id}")]
     public async Task<IActionResult> Update(int id, UpdateBookingDto dto)
     {
-        await _service.UpdateAsync(id, dto);
-        return NoContent();
+        try
+        {
+            var updated = await _service.UpdateAsync(id, dto);
+            return Ok(updated);
+        }
+        catch (KeyNotFoundException)
+        {
+            return NotFound();
+        }
     }
 
     [HttpDelete("{id}")]
     public async Task<IActionResult> Delete(int id)
     {
-        await _service.DeleteAsync(id);
-        return NoContent();
+        try
+        {
+            await _service.DeleteAsync(id);
+            return NoContent();
+        }
+        catch (KeyNotFoundException)
+        {
+            return NotFound();
+        }
     }
 }

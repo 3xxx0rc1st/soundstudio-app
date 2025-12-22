@@ -1,3 +1,5 @@
+namespace SoundStudioApi.DTOs;
+
 public class BookingListDto
 {
     public int Id { get; set; }

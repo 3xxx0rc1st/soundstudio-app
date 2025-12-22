@@ -3,10 +3,8 @@ using SoundStudioApi.Models;
 
 namespace SoundStudioApi.Data
 {
-    public class SoundStudioContext : DbContext
+    public class SoundStudioContext(DbContextOptions<SoundStudioContext> options) : DbContext(options)
     {
-        public SoundStudioContext(DbContextOptions<SoundStudioContext> options) : base(options) { }
-
         public DbSet<User> Users => Set<User>();
         public DbSet<Studio> Studios => Set<Studio>();
         public DbSet<Service> Services => Set<Service>();
