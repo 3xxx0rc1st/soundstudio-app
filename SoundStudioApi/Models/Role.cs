@@ -1,10 +1,9 @@
 namespace SoundStudioApi.Models
 {
-    public enum Role
+    public class Role
     {
-        Customer,
-        Admin,
-        Manager,
-        Producer
+        public int Id { get; set; }
+        public string Name { get; set; } = null!;  
+        public ICollection<User> Users { get; set; } = new List<User>();
     }
 }

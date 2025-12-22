@@ -7,6 +7,8 @@ public class BookingListDto
     public TimeSpan Duration { get; set; }
     public string StudioName { get; set; } = null!;
     public string ServiceName { get; set; } = null!;
+    public int BookingStatusId { get; set; }
+    public string BookingStatusName { get; set; } = null!;
 }
 
 public class BookingDetailsDto
@@ -30,6 +32,9 @@ public class BookingDetailsDto
 
     public int ServiceId { get; set; }
     public string ServiceName { get; set; } = null!;
+
+    public int BookingStatusId { get; set; }
+    public string BookingStatusName { get; set; } = null!;
 }
 
 public class CreateBookingDto
@@ -51,4 +56,6 @@ public class UpdateBookingDto
     public int ServiceId { get; set; }
     public DateTime ScheduledAt { get; set; }
     public TimeSpan Duration { get; set; }
+    public int? BookingStatusId { get; set; }
+    public string BookingStatusName { get; set; } = null!;
 }

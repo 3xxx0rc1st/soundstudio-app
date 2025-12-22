@@ -31,6 +31,10 @@ namespace SoundStudioApi.Migrations
 
                     NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
 
+                    b.Property<int>("BookingStatusId")
+                        .HasColumnType("integer")
+                        .HasColumnName("bookingstatusid");
+
                     b.Property<DateTime>("CreatedAt")
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("createdat");
@@ -63,11 +67,6 @@ namespace SoundStudioApi.Migrations
                         .HasColumnType("integer")
                         .HasColumnName("serviceid");
 
-                    b.Property<string>("Status")
-                        .IsRequired()
-                        .HasColumnType("text")
-                        .HasColumnName("status");
-
                     b.Property<int>("StudioId")
                         .HasColumnType("integer")
                         .HasColumnName("studioid");
@@ -78,6 +77,9 @@ namespace SoundStudioApi.Migrations
 
                     b.HasKey("Id")
                         .HasName("pk_bookings");
+
+                    b.HasIndex("BookingStatusId")
+                        .HasDatabaseName("ix_bookings_bookingstatusid");
 
                     b.HasIndex("CustomerId")
                         .HasDatabaseName("idx_booking_customer");
@@ -98,6 +100,46 @@ namespace SoundStudioApi.Migrations
                         .HasDatabaseName("idx_booking_studio_time");
 
                     b.ToTable("bookings");
+                });
+
+            modelBuilder.Entity("SoundStudioApi.Models.BookingStatus", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer")
+                        .HasColumnName("id");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("name");
+
+                    b.HasKey("Id")
+                        .HasName("pk_bookingstatuses");
+
+                    b.ToTable("bookingstatuses");
+                });
+
+            modelBuilder.Entity("SoundStudioApi.Models.Role", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer")
+                        .HasColumnName("id");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("name");
+
+                    b.HasKey("Id")
+                        .HasName("pk_roles");
+
+                    b.ToTable("roles");
                 });
 
             modelBuilder.Entity("SoundStudioApi.Models.Service", b =>
@@ -184,18 +226,28 @@ namespace SoundStudioApi.Migrations
                         .HasColumnType("text")
                         .HasColumnName("passwordhash");
 
-                    b.Property<int>("Role")
+                    b.Property<int>("RoleId")
                         .HasColumnType("integer")
-                        .HasColumnName("role");
+                        .HasColumnName("roleid");
 
                     b.HasKey("Id")
                         .HasName("pk_users");
+
+                    b.HasIndex("RoleId")
+                        .HasDatabaseName("ix_users_roleid");
 
                     b.ToTable("users");
                 });
 
             modelBuilder.Entity("SoundStudioApi.Models.Booking", b =>
                 {
+                    b.HasOne("SoundStudioApi.Models.BookingStatus", "Status")
+                        .WithMany("Bookings")
+                        .HasForeignKey("BookingStatusId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_bookings_bookingstatuses_bookingstatusid");
+
                     b.HasOne("SoundStudioApi.Models.User", "Customer")
                         .WithMany()
                         .HasForeignKey("CustomerId")
@@ -237,7 +289,31 @@ namespace SoundStudioApi.Migrations
 
                     b.Navigation("Service");
 
+                    b.Navigation("Status");
+
                     b.Navigation("Studio");
+                });
+
+            modelBuilder.Entity("SoundStudioApi.Models.User", b =>
+                {
+                    b.HasOne("SoundStudioApi.Models.Role", "Role")
+                        .WithMany("Users")
+                        .HasForeignKey("RoleId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_users_roles_roleid");
+
+                    b.Navigation("Role");
+                });
+
+            modelBuilder.Entity("SoundStudioApi.Models.BookingStatus", b =>
+                {
+                    b.Navigation("Bookings");
+                });
+
+            modelBuilder.Entity("SoundStudioApi.Models.Role", b =>
+                {
+                    b.Navigation("Users");
                 });
 #pragma warning restore 612, 618
         }

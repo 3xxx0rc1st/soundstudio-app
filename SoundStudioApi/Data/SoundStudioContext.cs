@@ -9,6 +9,8 @@ namespace SoundStudioApi.Data
         public DbSet<Studio> Studios => Set<Studio>();
         public DbSet<Service> Services => Set<Service>();
         public DbSet<Booking> Bookings => Set<Booking>();
+        public DbSet<Role> Roles => Set<Role>();
+        public DbSet<BookingStatus> BookingStatuses => Set<BookingStatus>();
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
@@ -42,6 +44,18 @@ namespace SoundStudioApi.Data
                 .HasOne(b => b.Studio)
                 .WithMany()
                 .HasForeignKey(b => b.StudioId)
+                .OnDelete(DeleteBehavior.Restrict);
+
+            modelBuilder.Entity<User>()
+                .HasOne(u => u.Role)
+                .WithMany(r => r.Users)
+                .HasForeignKey(u => u.RoleId)
+                .OnDelete(DeleteBehavior.Restrict);
+
+            modelBuilder.Entity<Booking>()
+                .HasOne(b => b.Status)
+                .WithMany(s => s.Bookings)
+                .HasForeignKey(b => b.BookingStatusId)
                 .OnDelete(DeleteBehavior.Restrict);
 
 

@@ -26,6 +26,7 @@ builder.Services.AddScoped<IBookingService, BookingService>();
 builder.Services.AddScoped<IServiceService, ServiceService>();
 builder.Services.AddScoped<IStudioService, StudioService>();
 builder.Services.AddScoped<IUserService, UserService>();
+builder.Services.AddScoped<BookingStatusUpdater>();
 
 builder.Services.AddControllers();
 

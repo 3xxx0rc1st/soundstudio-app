@@ -1,5 +1,3 @@
-using System.Collections.Generic;
-
 namespace SoundStudioApi.Models
 {
     public class Service

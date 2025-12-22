@@ -1,5 +1,3 @@
-using System;
-
 namespace SoundStudioApi.Models
 {
     public class Booking
@@ -22,7 +20,9 @@ namespace SoundStudioApi.Models
         public User? Producer { get; set; }
 
         public DateTime ScheduledAt { get; set; }
-        public string Status { get; set; } = "Pending";
+
+        public int BookingStatusId { get; set; }
+        public BookingStatus Status { get; set; } = null!;
 
         public TimeSpan Duration { get; set; } = TimeSpan.Zero; 
 

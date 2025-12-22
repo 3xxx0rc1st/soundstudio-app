@@ -13,8 +13,10 @@ public class BookingsController(IBookingService service) : ControllerBase
     private readonly IBookingService _service = service;
 
     [HttpGet]
-    public async Task<ActionResult<List<BookingListDto>>> GetAll()
-        => Ok(await _service.GetAllAsync());
+    public async Task<IActionResult> GetAll([FromQuery] int? statusId)
+    {
+        return Ok(await _service.GetAllAsync(statusId));
+    }
 
     [HttpGet("{id}")]
     public async Task<ActionResult<BookingDetailsDto>> GetById(int id)

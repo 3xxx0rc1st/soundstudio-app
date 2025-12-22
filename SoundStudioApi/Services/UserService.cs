@@ -18,7 +18,8 @@ public class UserService(SoundStudioContext context) : IUserService
                 Id = u.Id,
                 Fullname = u.Fullname,
                 Email = u.Email,
-                Role = u.Role
+                RoleId = u.RoleId,
+                RoleName = u.Role.Name
             })
             .ToListAsync();
     }
@@ -33,7 +34,8 @@ public class UserService(SoundStudioContext context) : IUserService
             Id = user.Id,
             Fullname = user.Fullname,
             Email = user.Email,
-            Role = user.Role
+            RoleId = user.RoleId,
+            RoleName = user.Role.Name
         };
     }
 
@@ -47,7 +49,7 @@ public class UserService(SoundStudioContext context) : IUserService
             Fullname = dto.Fullname,
             Email = dto.Email,
             PasswordHash = BCrypt.Net.BCrypt.HashPassword(dto.Password),
-            Role = dto.Role
+            RoleId = dto.RoleId
         };
 
         _context.Users.Add(user);
@@ -64,7 +66,12 @@ public class UserService(SoundStudioContext context) : IUserService
         if (!string.IsNullOrEmpty(dto.Fullname)) user.Fullname = dto.Fullname;
         if (!string.IsNullOrEmpty(dto.Email)) user.Email = dto.Email;
         if (!string.IsNullOrEmpty(dto.Password)) user.PasswordHash = BCrypt.Net.BCrypt.HashPassword(dto.Password);
-        if (dto.Role.HasValue) user.Role = dto.Role.Value;
+        if (dto.RoleId.HasValue)
+            {
+                var role = await _context.Roles.FindAsync(dto.RoleId.Value)
+                        ?? throw new KeyNotFoundException("Role not found");
+                user.RoleId = role.Id;
+            }
 
         await _context.SaveChangesAsync();
         return await GetByIdAsync(user.Id);
@@ -92,7 +99,7 @@ public class UserService(SoundStudioContext context) : IUserService
             Token = token,
             UserId = user.Id,
             Fullname = user.Fullname,
-            Role = user.Role
+            RoleName = user.Role.Name
         };
     }
 }
