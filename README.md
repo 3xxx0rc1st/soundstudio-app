@@ -6,7 +6,7 @@
 
 ## Структура проекта
 
-SoundStudioApp/
+- SoundStudioApp/
     - SoundStudioApi/ # API на ASP.NET Core
     - docker/ # Контейнеризация
         - docker-compose.yml
